@@ -1,4 +1,4 @@
-(* examples/app.sml -- a tiny routed app exercised over hand-built requests.
+(* examples/demo.sml -- a tiny routed app exercised over hand-built requests.
 
    Demonstrates building a Router, dispatching requests, and capturing path
    params, with no sockets involved. Run with `make example`. *)
