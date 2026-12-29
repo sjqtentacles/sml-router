@@ -28,6 +28,12 @@ Request paths are split on `/` and then percent-decoded segment by segment:
 slash (`%2F`) stays inside its segment, so a captured value can contain `/`.
 `..` segments are not resolved; check a capture before using it as a file name.
 
+A capture can hold any byte, including CR, LF and NUL (`%0D%0A`, `%00`), and
+`Http.serializeResponse` does not check header values, so encode a capture with
+`Percent.encode` before putting it in a header such as `Location`. Code that
+guards a path by looking at the raw `#target` sees it before decoding
+(`/%61dmin` reaches the `/admin` route); put such checks in the handler.
+
 Building a route whose `*name` is not the last segment raises `Router.Pattern`.
 
 ## API sketch

@@ -18,7 +18,8 @@
    segment is then decoded, so "/%7Eme" matches "/~me", captured parameters are
    decoded text, and "%2F" stays inside its segment (a capture can therefore
    contain "/"). Literal pattern segments are decoded the same way. ".."
-   segments are not resolved: check a capture before using it as a file name. *)
+   segments are not resolved: check a capture before using it as a file name. It
+   can also contain CR, LF or NUL: encode it before putting it in a header. *)
 
 signature ROUTER =
 sig
