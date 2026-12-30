@@ -23,11 +23,26 @@ Builds and tests identically under **MLton** and **Poly/ML**. Vendors
 Trailing slashes are normalized away (except the root `/`). The first matching
 route wins. The query string is ignored for routing.
 
+Request paths are split on `/` and then percent-decoded segment by segment:
+`/%7Eme` matches `/~me`, and `/hello/John%20Doe` captures `John Doe`. An escaped
+slash (`%2F`) stays inside its segment, so a captured value can contain `/`.
+`..` segments are not resolved; check a capture before using it as a file name.
+
+A capture can hold any byte, including CR, LF and NUL (`%0D%0A`, `%00`), and
+`Http.serializeResponse` does not check header values, so encode a capture with
+`Percent.encode` before putting it in a header such as `Location`. Code that
+guards a path by looking at the raw `#target` sees it before decoding
+(`/%61dmin` reaches the `/admin` route); put such checks in the handler.
+
+Building a route whose `*name` is not the last segment raises `Router.Pattern`.
+
 ## API sketch
 
 ```sml
 type params  = (string * string) list
 type handler = Http.request -> params -> Http.response
+
+exception Pattern of string   (* a wildcard that is not the last segment *)
 
 val route : string -> string -> handler -> route   (* method pattern handler *)
 val get   : string -> handler -> route
@@ -74,7 +89,7 @@ make all-tests   # both
 make example     # build + run examples/app
 ```
 
-**18 deterministic checks**, green under both compilers.
+**39 deterministic checks**, green under both compilers.
 
 ## Installation
 
@@ -96,7 +111,7 @@ lib/github.com/sjqtentacles/
     sources.mlb sml-router.mlb
   sml-http/ sml-uri/   vendored dependencies (committed)
 examples/app.sml       routed app over hand-built requests
-test/                  Harness suite (18 checks)
+test/                  Harness suite (39 checks)
 ```
 
 ## License
