@@ -1,6 +1,7 @@
 fun runAllSuites () =
   ( Harness.reset ()
   ; RouterTests.run ()
+  ; RouterFeatureTests.run ()
   ; Harness.run () )
 
 fun main () =
